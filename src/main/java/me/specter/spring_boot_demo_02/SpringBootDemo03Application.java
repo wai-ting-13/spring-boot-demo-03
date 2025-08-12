@@ -9,10 +9,10 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @SpringBootApplication(exclude = {SecurityAutoConfiguration.class})
-public class SpringBootDemo02Application {
+public class SpringBootDemo03Application {
 
 	public static void main(String[] args) {
-		SpringApplication.run(SpringBootDemo02Application.class, args);
+		SpringApplication.run(SpringBootDemo03Application.class, args);
 	}
 
     @Bean WebMvcConfigurer corsConfigurer(

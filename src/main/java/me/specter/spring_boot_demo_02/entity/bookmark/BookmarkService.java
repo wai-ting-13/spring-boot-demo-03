@@ -9,20 +9,16 @@ import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import me.specter.spring_boot_demo_02.entity.appUser.AppUser;
-import me.specter.spring_boot_demo_02.entity.appUser.AppUserRepository;
 import me.specter.spring_boot_demo_02.entity.book.Book;
 import me.specter.spring_boot_demo_02.entity.book.BookRepository;
 import me.specter.spring_boot_demo_02.exception.DataNotFoundException;
 import me.specter.spring_boot_demo_02.exception.ErrorDescriptionConstants;
-import me.specter.spring_boot_demo_02.exception.UserNotFoundException;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class BookmarkService {
     
-    private final AppUserRepository appUserRepository;
     private final BookRepository bookRepository;
     private final BookmarkRepository bookmarkRepository;
 
@@ -31,36 +27,28 @@ public class BookmarkService {
         return bookmarkRepository.findTop3Books(pageRequest);
     }
 
+    
     @Transactional
-    public List<Book> findBookmarkedBooks(String username){
-        List<Book> returnedObject = this.appUserRepository
-            .findByUsername(username)
-            .orElseThrow(() -> new UserNotFoundException(
-                ErrorDescriptionConstants.USER_WITH_USERNAME_NOT_FOUND.formatted(username)
-            ))
-            .getBookmarks()
-            .stream()
-            .map( bm -> bm.getBook())
-            .toList();
-        
-        return returnedObject;
+    public List<Book> findBookmarkedBooks(String appUserId){
+         return 
+            this.bookmarkRepository
+                .findByAppUserId(appUserId)
+                .stream()
+                .map(bm -> bm.getBook())
+                .toList();
     }
+    
 
-    public Book addBookmark(String username, String bookId){
+    public Book addBookmark(String appUserId, String bookId){
         Book book = this.bookRepository
             .findById(bookId)
             .orElseThrow(
                 () -> new DataNotFoundException(ErrorDescriptionConstants.BOOK_WITH_ID_NOT_FOUND.formatted(bookId))
             );
-        AppUser user = this.appUserRepository
-            .findByUsername(username)
-            .orElseThrow( 
-                () -> new UserNotFoundException(ErrorDescriptionConstants.USER_WITH_USERNAME_NOT_FOUND.formatted(username)) 
-            );
 
         Bookmark bookmark = new Bookmark();
+        bookmark.setAppUserId(appUserId);
         bookmark.setBook(book);
-        bookmark.setUser(user);
         bookmark.setLastUpdated(LocalDateTime.now());
 
         this.bookmarkRepository.save(bookmark);
@@ -68,16 +56,10 @@ public class BookmarkService {
         return book;
     }
 
-    public void deleteBookmark(String username, String bookId){
-
-        AppUser user = this.appUserRepository
-            .findByUsername(username)
-            .orElseThrow(
-                () -> new UserNotFoundException(ErrorDescriptionConstants.USER_WITH_USERNAME_NOT_FOUND.formatted(username)) 
-            );
+    public void deleteBookmark(Integer bookmarkId){
 
         Bookmark bookmark = this.bookmarkRepository
-            .findById(new BookmarkId(bookId, user.getId()))
+            .findById(bookmarkId)
             .orElseThrow(() -> 
                 new DataNotFoundException(ErrorDescriptionConstants.BOOKMARK_NOT_FOUND
             ));

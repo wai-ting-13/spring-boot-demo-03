@@ -12,38 +12,36 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
 import me.specter.spring_boot_demo_02.entity.book.Book;
 
 @RestController
 @RequestMapping("/api/v1/bookmarks")
+@RequiredArgsConstructor
 public class BookmarkController {
 
     private final BookmarkService bookmarkService;
-
-    public BookmarkController(BookmarkService bookmarkService){
-        this.bookmarkService = bookmarkService;
-    }
-
+    
     @GetMapping
     @PreAuthorize("hasRole('USER')")
     public List<Book> findAllBookmarks(){
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        return this.bookmarkService.findBookmarkedBooks(username);
+        String appUserId = SecurityContextHolder.getContext().getAuthentication().getName();
+        return this.bookmarkService.findBookmarkedBooks(appUserId);
     }
+    
 
     @PostMapping("/{bookId}")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<Void> addBookmarks(@PathVariable String bookId){
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-         this.bookmarkService.addBookmark(username, bookId);
+        String appUserId = SecurityContextHolder.getContext().getAuthentication().getName();
+         this.bookmarkService.addBookmark(appUserId, bookId);
          return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/{bookId}")
+    @DeleteMapping("/{bookmarkId}")
     @PreAuthorize("hasRole('USER')")
-    public void deleteBookmarks(@PathVariable String bookId){
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        this.bookmarkService.deleteBookmark(username, bookId);
+    public void deleteBookmarks(@PathVariable Integer bookmarkId){
+        this.bookmarkService.deleteBookmark(bookmarkId);
     }
     
 }

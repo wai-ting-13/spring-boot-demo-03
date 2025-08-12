@@ -33,11 +33,11 @@ public class RateLimitAspect {
             throw new RuntimeException("Authentication Object is null");
         }
 
-        String username = authentication.getName();
-        Bucket bucket = this.proxyManager.builder().build(username, this.bucketConfiguration);
+        String appUserId = authentication.getName();
+        Bucket bucket = this.proxyManager.builder().build(appUserId, this.bucketConfiguration);
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
         if (!probe.isConsumed()) {
-            log.info("user(%s) exceeded bucket limit".formatted(username));
+            log.info("user(%s) exceeded bucket limit".formatted(appUserId));
             throw new TooManyRequestException("Too many request. Try again after 1 minute");
         }
     }

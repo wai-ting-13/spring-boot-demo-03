@@ -10,7 +10,9 @@ import org.springframework.stereotype.Repository;
 import me.specter.spring_boot_demo_02.entity.book.Book;
 
 @Repository
-public interface BookmarkRepository extends JpaRepository<Bookmark, BookmarkId>{
+public interface BookmarkRepository extends JpaRepository<Bookmark, Integer>{
     @Query("SELECT b.book FROM Bookmark b GROUP BY b.book ORDER BY COUNT(b.book) DESC")
     List<Book> findTop3Books(PageRequest pageable);
+
+    List<Bookmark> findByAppUserId(String appUserId);
 }

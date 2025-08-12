@@ -4,14 +4,15 @@ import java.time.LocalDateTime;
 
 import org.springframework.data.annotation.LastModifiedDate;
 
-import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import me.specter.spring_boot_demo_02.entity.appUser.AppUser;
 import me.specter.spring_boot_demo_02.entity.book.Book;
 
 @Data
@@ -21,16 +22,15 @@ import me.specter.spring_boot_demo_02.entity.book.Book;
 public class Bookmark {
     
     // Must init (For unique relationship)
-    @EmbeddedId
-    private BookmarkId id = new BookmarkId();
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
     @ManyToOne
-    @MapsId("bookId")
+    @JoinColumn(name = "book_id")
     private Book book;
-    
-    @ManyToOne
-    @MapsId("userId")
-    private AppUser user;
+
+    private String appUserId;
 
     @LastModifiedDate
     private LocalDateTime lastUpdated;

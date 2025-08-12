@@ -1,21 +1,21 @@
 services:
+  
   database:
     image: postgres
-    restart: always
     volumes:
       - pg-data:/var/lib/postgresql/data
     container_name: postgres_db
     environment:
       - POSTGRES_USER=${DB_USERNAME}
-      - POSTGRES_PASSWORD={DB_PASSWORD}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=${DB_NAME}
     ports:
       - ${DB_PORT}:${DB_PORT}
+  
   rabbitmq:
     image: rabbitmq:latest
     hostname: rabbitmq
     container_name: rabbitmq
-    restart: always
     ports:
       - ${RABBIT_PORT}:${RABBIT_PORT}
       - ${RABBIT_PORT2}:${RABBIT_PORT2}
@@ -28,6 +28,7 @@ services:
     volumes:
       - rabbitmq-lib:/var/lib/rabbitmq/
       - rabbitmq-log:/var/log/rabbitmq/
+  
   redis:
     image: redis
     container_name: redis_ratelimiter
@@ -35,6 +36,20 @@ services:
       - "${REDIS_PORT}:${REDIS_PORT}"
     volumes:
       - redis-data:/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.2
+    container_name: keycloak
+    ports:
+      - "${KEYCLOAK_PORT}:${KEYCLOAK_PORT}"
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    volumes:
+      - key-cloak-data:/opt/keycloak/data
+    command:
+      "start-dev"
+
 
 configs:
   rabbitmq-plugins:
@@ -45,3 +60,4 @@ volumes:
   rabbitmq-lib:
   rabbitmq-log:
   redis-data:
+  key-cloak-data:

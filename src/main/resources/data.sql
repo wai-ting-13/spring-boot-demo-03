@@ -1,7 +1,3 @@
-INSERT INTO sbq.app_role (id, role_name) VALUES (0, 'ADMIN');
-INSERT INTO sbq.app_role (id, role_name) VALUES (1, 'MANAGER');
-INSERT INTO sbq.app_role (id, role_name) VALUES (2, 'USER');
-
 INSERT INTO  sbq.book (id, title, isbn, created_at)  VALUES (GEN_RANDOM_UUID(), 'A Military History Of The Western World, Vol. I: From The Earliest Times To The Battle Of Lepanto', '978-0306803048', '2025-01-01');
 INSERT INTO  sbq.book (id, title, isbn, created_at)  VALUES (GEN_RANDOM_UUID(), 'A Military History Of The Western World, Vol. III: From the American Civil War to the End of World War II', '978-0306803062', '2025-01-01');
 INSERT INTO  sbq.book (id, title, isbn, created_at)  VALUES (GEN_RANDOM_UUID(), 'Generalship of Alexander the Great', '978-0306813306', '2025-01-01');
