@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
@@ -15,15 +16,16 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.stereotype.Component;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
 @Slf4j
-@RequiredArgsConstructor
 public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
     private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
+
+    @Value("${application.keycloak.client-id}")
+    private String CLIENT_ID;
 
     @Override
     public AbstractAuthenticationToken convert(
@@ -44,7 +46,7 @@ public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, Abstra
         Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
         
         @SuppressWarnings("unchecked")
-        Map<String, Object> accounts = (Map<String, Object>) resourceAccess.get("sbq");
+        Map<String, Object> accounts = (Map<String, Object>) resourceAccess.get(this.CLIENT_ID);
 
         @SuppressWarnings("unchecked")
         Collection<? extends String> roles = (Collection<? extends String>) accounts.get("roles");

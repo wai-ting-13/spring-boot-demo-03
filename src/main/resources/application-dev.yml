@@ -67,6 +67,8 @@ application:
     redis:
         host: ${REDIS_URL}
         port: ${REDIS_PORT}
+    keycloak:
+        client-id: sbq
 # For Spring Actuator
 management:
     endpoint:
